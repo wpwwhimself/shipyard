@@ -1,6 +1,6 @@
 @extends("shipyard::layouts.admin")
 @section("title", ($data?->raw_title ?: "Nowy wpis"))
-@section("subtitle", "Administracja | ".$meta["label"])
+@section("subtitle", implode(" | ", array_filter(["Administracja", $meta["label"], $data?->getKey()])))
 
 @section("sidebar")
 
