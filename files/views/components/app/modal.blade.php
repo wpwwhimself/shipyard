@@ -81,10 +81,15 @@ const openModal = (name, defaults = {}, overrides = {}, afterAll = () => {}) => 
 
             Object.entries(defaults).forEach(([name, value]) => {
                 if (form.querySelector(`[role='fields'] [name="${name}"]`)) {
-                    if (form.querySelector(`[role='fields'] [name="${name}"]`).type == "checkbox") {
-                        form.querySelector(`[role='fields'] [name="${name}"]`).checked = value;
-                    } else {
-                        form.querySelector(`[role='fields'] [name="${name}"]`).value = value;
+                    switch (form.querySelector(`[role='fields'] [name="${name}"]`).type) {
+                        case "checkbox":
+                            form.querySelector(`[role='fields'] [name="${name}"]`).checked = value;
+                            break;
+                        case "select-multiple":
+                            // skip for now and do it later because the definitions are not created yet
+                            break;
+                        default:
+                            form.querySelector(`[role='fields'] [name="${name}"]`).value = value;
                     }
                     form.querySelector(`[role='fields'] [name="${name}"]`).dispatchEvent(new Event("input"));
                 } else {
@@ -131,6 +136,14 @@ const openModal = (name, defaults = {}, overrides = {}, afterAll = () => {}) => 
             card.classList.remove("hidden");
             reapplyPopper();
             reinitSelect();
+
+            // now init select-multiple because definitions are created
+            Object.entries(defaults).forEach(([name, value]) => {
+                if (form.querySelector(`[role='fields'] [name="${name}"]`).type == "select-multiple") {
+                    window.shipyard.selects[name].setChoiceByValue(value.map(v => v.toString()));
+                }
+            });
+
             afterAll();
         })
         .catch(err => {
